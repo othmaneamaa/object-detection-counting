@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Outils et caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+
+# Fichiers temporaires de téléchargement
+*.part
+
+# Fichiers générés localement
+*.log
