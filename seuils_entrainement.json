@@ -1,0 +1,10 @@
+{
+  "aire_min": 241,
+  "aire_max": 243040,
+  "circ_min": 0.07,
+  "circ_max": 1.0,
+  "dist_min": 92,
+  "n_images": 231,
+  "n_objets": 1055,
+  "source_dossier": "C:\\Users\\Lenovo\\Desktop\\mixt\\datasete\\coins_images\\coins_images\\euro_coins"
+}
