@@ -20,9 +20,10 @@ from .stats import montrer_histogramme
 from .export import exporter
 from .yolo_engine import YOLO_CLASSES_PRINCIPALES, detect_yolov8
 from . import calibration
+from .ui_hog_svm import HogSvmMixin
 
 
-class App:
+class App(HogSvmMixin):
     def __init__(self, root):
         self.root = root
         self.root.title("Object Detection and Counting - Version Mixe")
@@ -60,7 +61,7 @@ class App:
         header.pack_propagate(False)
         tk.Label(header, text="  Object Detection and Counting",
                  font=("Segoe UI", 14, "bold"), bg="#0f172a", fg="white").pack(side=tk.LEFT, pady=13)
-        tk.Label(header, text="Methodes classiques OpenCV  |  YOLOv8 pour la video/webcam",
+        tk.Label(header, text="Methodes classiques OpenCV  |  HOG + SVM appris (pieces)  |  YOLOv8 pour la video/webcam",
                  font=("Segoe UI", 9), bg="#0f172a", fg="#94a3b8").pack(side=tk.LEFT, padx=12)
 
         body = tk.Frame(self.root, bg="#f1f5f9")
@@ -120,7 +121,8 @@ class App:
                 ("AUTO - trouve le meilleur reglage", "auto", "#059669"),
                 ("Billes rondes (Hough)", "cercles", "#1e40af"),
                 ("Formes quelconques (Watershed)", "watershed", None),
-                ("Visages (Haar)", "visages", "#7c3aed")]:
+                ("Visages (Haar)", "visages", "#7c3aed"),
+                ("Pieces : modele HOG + SVM (appris)", "hog_svm", "#be185d")]:
             tk.Radiobutton(left, text=txt, variable=self.mode_detection, value=val,
                            bg="white", font=("Segoe UI", 9, "bold" if val == "auto" else "normal"),
                            fg=coul or "black").pack(anchor="w")
@@ -264,6 +266,9 @@ class App:
                                          font=("Segoe UI", 8), bg="white", fg="#64748b",
                                          wraplength=290, justify=tk.CENTER)
         self.lbl_entrainement.pack(anchor="w", pady=(0, 4))
+
+        # --- Modele HOG + SVM (nouvelle fonctionnalite, voir ui_hog_svm.py) ---
+        self._construire_section_hog_svm(left)
 
         tk.Frame(left, bg="#e2e8f0", height=1).pack(fill=tk.X, pady=10)
 
@@ -459,8 +464,9 @@ class App:
         # Applique les seuils aux sliders
         self.slider_min.set(seuils["aire_min"])
         self.slider_max.set(seuils["aire_max"])
-        self.slider_circ_min.set(int(seuils["circ_min"] * 100))
-        self.slider_circ_max.set(int(seuils["circ_max"] * 100))
+        if hasattr(self, "slider_circ_min"):
+            self.slider_circ_min.set(int(seuils["circ_min"] * 100))
+            self.slider_circ_max.set(int(seuils["circ_max"] * 100))
         self.slider_dist_billes.set(seuils["dist_min"])
         messagebox.showinfo("Entrainement termine",
                             f"Seuils enregistres dans 'seuils_entrainement.json'\n"
@@ -647,7 +653,10 @@ class App:
             "separer": bool(self.var_watershed.get()),
             "aire_min": int(self.slider_min.get()),
             "aire_max": int(self.slider_max.get()),
+            "hog_seuil": float(self.slider_hog_seuil.get()),
         }
+        if methode == "hog_svm" and self._modele_ou_erreur() is None:
+            return
         # Parametres YOLOv8 (appliques uniquement si use_yolo est True dans VideoWindow)
         yolo_params = {
             "use_yolo": bool(self.use_yolo.get()),
@@ -672,6 +681,11 @@ class App:
             elif mode == "visages":
                 img2, img3, finale_brute, n, objets = self.pipeline_visages(self.image_originale)
                 t2, t3 = "2. Contraste (CLAHE)", "3. Masque visages"
+            elif mode == "hog_svm":
+                if self._modele_ou_erreur() is None:
+                    return
+                img2, img3, finale_brute, n, objets = self.pipeline_hog_svm(self.image_originale)
+                t2, t3 = "2. Caracteristiques HOG", "3. Candidats + decision SVM (vert = piece)"
             else:
                 img2, img3, finale_brute, n, objets = self.pipeline_watershed(self.image_originale)
                 t2, t3 = f"2. Seuillee ({self.methode.get()})", "3. Apres morphologie"
@@ -753,7 +767,7 @@ class App:
         h, w = img.shape[:2]
         ep = max(2, w // 350)
         for i, (x, y, ww, hh) in enumerate(self._objets_courants, start=1):
-            if self.derniere_methode == "cercles":
+            if self.derniere_methode in ("cercles", "hog_svm"):
                 cx, cy, r = x + ww // 2, y + hh // 2, ww // 2
                 cv2.circle(img, (cx, cy), r, (0, 200, 0), ep)
                 cv2.circle(img, (cx, cy), 3, (0, 0, 255), -1)
@@ -811,9 +825,18 @@ class App:
         def cancel_cb():
             return annuler["flag"]
 
+        modele_hog = None
+        if self.mode_detection.get() == "hog_svm":
+            modele_hog = self._modele_ou_erreur()
+            if modele_hog is None:
+                win.destroy()
+                return
+            modele_hog.seuil = float(self.slider_hog_seuil.get())
+
         def travail():
             from .export import compter_lot as _lot
-            resultats = _lot(dossier, progress_cb=progress_cb, cancel_cb=cancel_cb)
+            resultats = _lot(dossier, progress_cb=progress_cb, cancel_cb=cancel_cb,
+                             modele_hog=modele_hog)
             self.root.after(0, lambda: self._lot_termine(win, resultats, dossier))
 
         threading.Thread(target=travail, daemon=True).start()

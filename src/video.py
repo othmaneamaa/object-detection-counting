@@ -219,6 +219,14 @@ class VideoWindow:
             self._calibre = True
         m = self.methode or "watershed"
 
+        # --- Modele HOG + SVM (pieces) ---
+        if m == "hog_svm":
+            if not hasattr(self, "_modele_hog"):
+                from .ml.hog_svm import CompteurHogSvm
+                self._modele_hog = CompteurHogSvm.charger()
+            r = self._modele_hog.detecter(bgr, seuil=self.params.get("hog_seuil"))
+            return r["finale_brute"], r["n"]
+
         # --- Cercles ---
         if m == "cercles":
             sens = int(self.params.get("sens", 28))

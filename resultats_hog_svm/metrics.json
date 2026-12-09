@@ -1,0 +1,174 @@
+{
+  "entrainement": {
+    "C": 0.001,
+    "seuil": 0.5,
+    "mae_val": 0.5779816513761468,
+    "n_images_train": 1008,
+    "n_images_train_acceptees": 942,
+    "n_exemples": 55994,
+    "n_positifs": 18652,
+    "n_negatifs": 37342,
+    "dim_hog": 1764,
+    "patchs_val": {
+      "accuracy": 0.9440635451505017,
+      "precision": 0.9244554728425696,
+      "recall": 0.8946104589114194,
+      "f1": 0.9092881355932203,
+      "matrice_confusion": [
+        [
+          7938,
+          274
+        ],
+        [
+          395,
+          3353
+        ]
+      ]
+    },
+    "courbe_seuil_val": null,
+    "duree_s": 488.6,
+    "mae_val_sans_passe2": 0.592,
+    "passe2": {
+      "delta": 0.6,
+      "tol": 0.15
+    }
+  },
+  "test": {
+    "HOG+SVM": {
+      "global_": {
+        "n_images": 218,
+        "mae": 0.596,
+        "rmse": 1.331,
+        "exact_pct": 69.7,
+        "a_un_pres_pct": 86.7,
+        "biais": -0.073
+      },
+      "par_dossier": {
+        "all_coins": {
+          "n_images": 32,
+          "mae": 1.062,
+          "rmse": 2.031,
+          "exact_pct": 50.0,
+          "a_un_pres_pct": 81.2,
+          "biais": 0.125
+        },
+        "china_coins": {
+          "n_images": 32,
+          "mae": 0.938,
+          "rmse": 1.714,
+          "exact_pct": 62.5,
+          "a_un_pres_pct": 71.9,
+          "biais": -0.562
+        },
+        "euro_coins": {
+          "n_images": 35,
+          "mae": 0.286,
+          "rmse": 0.717,
+          "exact_pct": 80.0,
+          "a_un_pres_pct": 94.3,
+          "biais": -0.057
+        },
+        "indian_coins": {
+          "n_images": 33,
+          "mae": 0.515,
+          "rmse": 1.087,
+          "exact_pct": 69.7,
+          "a_un_pres_pct": 87.9,
+          "biais": -0.152
+        },
+        "peso_coins": {
+          "n_images": 28,
+          "mae": 0.821,
+          "rmse": 1.5,
+          "exact_pct": 60.7,
+          "a_un_pres_pct": 78.6,
+          "biais": -0.107
+        },
+        "us_coins": {
+          "n_images": 26,
+          "mae": 0.462,
+          "rmse": 1.177,
+          "exact_pct": 76.9,
+          "a_un_pres_pct": 92.3,
+          "biais": 0.231
+        },
+        "yen_coins": {
+          "n_images": 32,
+          "mae": 0.125,
+          "rmse": 0.354,
+          "exact_pct": 87.5,
+          "a_un_pres_pct": 100.0,
+          "biais": 0.062
+        }
+      }
+    },
+    "Hough seul": {
+      "global_": {
+        "n_images": 218,
+        "mae": 9.422,
+        "rmse": 17.155,
+        "exact_pct": 30.7,
+        "a_un_pres_pct": 40.4,
+        "biais": 7.835
+      },
+      "par_dossier": {
+        "all_coins": {
+          "n_images": 32,
+          "mae": 7.781,
+          "rmse": 13.237,
+          "exact_pct": 46.9,
+          "a_un_pres_pct": 50.0,
+          "biais": 5.156
+        },
+        "china_coins": {
+          "n_images": 32,
+          "mae": 7.656,
+          "rmse": 14.371,
+          "exact_pct": 37.5,
+          "a_un_pres_pct": 40.6,
+          "biais": 5.531
+        },
+        "euro_coins": {
+          "n_images": 35,
+          "mae": 13.514,
+          "rmse": 22.79,
+          "exact_pct": 34.3,
+          "a_un_pres_pct": 37.1,
+          "biais": 10.371
+        },
+        "indian_coins": {
+          "n_images": 33,
+          "mae": 12.758,
+          "rmse": 22.109,
+          "exact_pct": 12.1,
+          "a_un_pres_pct": 30.3,
+          "biais": 12.212
+        },
+        "peso_coins": {
+          "n_images": 28,
+          "mae": 5.929,
+          "rmse": 10.128,
+          "exact_pct": 28.6,
+          "a_un_pres_pct": 42.9,
+          "biais": 3.714
+        },
+        "us_coins": {
+          "n_images": 26,
+          "mae": 11.346,
+          "rmse": 19.669,
+          "exact_pct": 19.2,
+          "a_un_pres_pct": 30.8,
+          "biais": 11.269
+        },
+        "yen_coins": {
+          "n_images": 32,
+          "mae": 6.406,
+          "rmse": 12.115,
+          "exact_pct": 34.4,
+          "a_un_pres_pct": 50.0,
+          "biais": 6.344
+        }
+      }
+    }
+  }
+}

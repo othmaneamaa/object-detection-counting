@@ -19,3 +19,6 @@ env/
 
 # Fichiers générés localement
 *.log
+
+# Cache des cercles candidats (HOG + SVM), regenere automatiquement
+.cache_candidats/

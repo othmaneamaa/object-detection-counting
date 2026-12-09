@@ -26,4 +26,4 @@ Dans l'application :
 3. Le programme analyse toutes les images, déduit les seuils optimaux et les applique aux réglages
 4. Les seuils sont sauvegardés dans `seuils_entrainement.json` à la racine du projet
 
-> ⚠️ Ce dossier est volontairement vide : téléchargez vous-même les datasets depuis les sources mentionnées ci-dessus et placez les images dans les sous-dossiers appropriés.
+> Le dataset de pièces est fourni dans `coins_images/coins_images/` (7 dossiers, 1444 images). `coins_count_values.csv` donne le nombre réel de pièces par image : il sert à entraîner et évaluer le modèle HOG + SVM (`train_hog_svm.py`).
