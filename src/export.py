@@ -40,18 +40,14 @@ def exporter(image_bgr, objets, methode, n, parent=None):
     csv_path = os.path.join(dossier, csv_name)
 
     try:
+        # une ligne par objet ; colonnes alignees avec l'en-tete
         lignes = []
-        ligne_totale = [methode, n, ts]
-        lignes.append(ligne_totale)
-
-        # Lignes objets si disponibles
         for o in objets:
             if len(o) >= 5:
                 x, y, w, h, aire = o[:5]
-                ligne_obj = [methode, str(n), str(aire), str(x), str(y), str(w), str(h)]
-            else:
-                ligne_obj = [methode, "0", "0", "0", "0", "0", "0"]
-            lignes.append(ligne_obj)
+                lignes.append([methode, n, ts, aire, x, y, w, h])
+        if not lignes:
+            lignes.append([methode, n, ts, "", "", "", "", ""])
 
         with open(csv_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
@@ -67,10 +63,11 @@ def exporter(image_bgr, objets, methode, n, parent=None):
     return True
 
 
-def compter_lot(dossier_parent=None, *, progress_cb=None, cancel_cb=None):
+def compter_lot(dossier_parent=None, *, progress_cb=None, cancel_cb=None, modele_hog=None):
     """
     Compte toutes les images d'un dossier (sous-dossiers inclus).
     Retourne liste de dicts [{fichier, methode, n, params?, ...}, ...].
+    Si modele_hog (CompteurHogSvm) est fourni, il remplace la recherche AUTO.
     """
     from .auto_engine import recherche_auto
 
@@ -89,7 +86,7 @@ def compter_lot(dossier_parent=None, *, progress_cb=None, cancel_cb=None):
             if cancel_cb and cancel_cb():
                 break
             ext = fn.lower()
-            if not any(ext.endswith(e) for e in EXTENSIONS_IMAGES):
+            if not any(ext.endswith(e.lstrip("*")) for e in EXTENSIONS_IMAGES):
                 continue
             chemin = os.path.join(racine, fn)
             try:
@@ -100,6 +97,14 @@ def compter_lot(dossier_parent=None, *, progress_cb=None, cancel_cb=None):
                 # Si annuler, retourne ce qu'on a
                 if progress_cb:
                     progress_cb(f"Lecture : {fn}", 0)
+                if modele_hog is not None:
+                    cercles, scores = modele_hog.compter(bgr)
+                    resultats.append({
+                        "fichier": fn, "dossier": racine, "methode": "hog_svm",
+                        "n": len(cercles),
+                        "score": float(min(scores)) if scores else 0.0,
+                    })
+                    continue
                 gagnant = recherche_auto(bgr, progress=None, cancel=cancel_cb)
                 if gagnant is None:
                     resultats.append({"fichier": fn, "dossier": racine, "methode": "inconnu", "n": 0})

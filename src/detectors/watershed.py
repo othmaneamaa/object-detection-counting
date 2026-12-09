@@ -29,7 +29,7 @@ def detect_watershed(bgr, methode, inverser, separer, aire_min, aire_max):
         seuillee = cv2.adaptiveThreshold(flou, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                          mode, 51, 5)
     else:
-        mode = cv2.THRESH_BINARY_INV if inverser else cv2.THRESH_OTSU
+        mode = cv2.THRESH_BINARY_INV if inverser else cv2.THRESH_BINARY
         _, seuillee = cv2.threshold(flou, 0, 255, mode + cv2.THRESH_OTSU)
 
     noyau = np.ones((5, 5), np.uint8)
